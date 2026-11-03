@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /builder
+Disallow: /create-form
+Disallow: /preview
+
+Sitemap: https://loyanox.com/sitemap.xml

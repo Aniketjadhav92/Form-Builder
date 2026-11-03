@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">LoyaNox no-code form builder</title>
+  <desc id="desc">Build beautiful forms and collect responses with LoyaNox.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset="0.55" stop-color="#ffffff"/><stop offset="1" stop-color="#cffafe"/></linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d5bff"/><stop offset="1" stop-color="#00d1ff"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="40" fill="url(#bg)"/>
+  <circle cx="1010" cy="90" r="230" fill="#bfd0ff" opacity=".35"/>
+  <circle cx="120" cy="600" r="250" fill="#dbe4ff" opacity=".7"/>
+  <rect x="90" y="90" width="86" height="86" rx="24" fill="url(#brand)"/>
+  <path d="M133 111l8 18 20 2-15 13 5 20-18-10-18 10 5-20-15-13 20-2z" fill="#fff"/>
+  <text x="205" y="150" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800" fill="#0f172a">LoyaNox</text>
+  <text x="95" y="295" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#0f172a">Build forms people</text>
+  <text x="95" y="370" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#2d5bff">want to complete.</text>
+  <text x="98" y="440" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#64748b">A polished no-code form builder for modern teams.</text>
+  <rect x="95" y="495" width="210" height="58" rx="18" fill="url(#brand)"/>
+  <text x="138" y="532" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#fff">Start building →</text>
+</svg>

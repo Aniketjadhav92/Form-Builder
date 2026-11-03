@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 72" role="img" aria-label="LoyaNox logo">
+  <defs>
+    <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <text x="0" y="52" font-family="Inter,system-ui,Arial,sans-serif" font-size="42" font-weight="800" fill="#111827">Loya</text>
+  <text x="102" y="52" font-family="Inter,system-ui,Arial,sans-serif" font-size="42" font-weight="800" fill="url(#logo-gradient)">Nox</text>
+  <path d="M104 62 H222" stroke="url(#logo-gradient)" stroke-width="5" stroke-linecap="round" opacity="0.95" />
+  <path d="M104 70 H205" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" opacity="0.75" />
+  <path d="M104 78 H190" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+</svg>
