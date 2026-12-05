@@ -5,15 +5,52 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link, useNavigate } from "react-router-dom";
 import { api, saveSession } from "@/lib/api";
-import { GoogleLogin } from "@react-oauth/google";
+import { useGoogleLogin } from "@react-oauth/google";
 
 const ADMIN_HOME = "/admin/templates";
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
+function GoogleButton({ label, onSuccess, onError, disabled }) {
+  const loginWithGoogle = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      if (!tokenResponse?.access_token) {
+        onError?.("Google sign-up failed. Please try again.");
+        return;
+      }
+      await onSuccess({ access_token: tokenResponse.access_token });
+    },
+    onError: () => {
+      onError?.("Google sign-up failed. Please try again.");
+    },
+  });
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => {
+        if (!GOOGLE_CLIENT_ID) {
+          onError?.("Google sign-in is not configured. Add VITE_GOOGLE_CLIENT_ID to frontend/.env.");
+          return;
+        }
+        loginWithGoogle();
+      }}
+      className="flex h-9.5 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] select-none cursor-pointer disabled:opacity-60"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0">
+        <path fill="#4285F4" d="M21.35 12.23c0-.72-.06-1.42-.18-2.09H12v3.96h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.84-1.7 2.91-4.2 2.91-7.26Z" />
+        <path fill="#34A853" d="M12 21.5c2.63 0 4.84-.87 6.45-2.36l-3.14-2.45c-.87.58-1.98.92-3.31.92-2.54 0-4.7-1.72-5.47-4.03H3.28v2.53A9.74 9.74 0 0 0 12 21.5Z" />
+        <path fill="#FBBC05" d="M6.53 13.58A5.85 5.85 0 0 1 6.23 12c0-.55.1-1.08.3-1.58V7.89H3.28A9.75 9.75 0 0 0 2.25 12c0 1.57.38 3.05 1.03 4.11l3.25-2.53Z" />
+        <path fill="#EA4335" d="M12 6.39c1.43 0 2.71.49 3.72 1.46l2.79-2.79C16.84 3.47 14.63 2.5 12 2.5a9.74 9.74 0 0 0-8.72 5.39l3.25 2.53C7.3 8.11 9.46 6.39 12 6.39Z" />
+      </svg>
+      <span>{label}</span>
+    </button>
+  );
+}
+
 export default function Register() {
   const navigate = useNavigate();
 
-  // Registration Form State
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -21,10 +58,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Workflow Step: "form" | "verify"
   const [step, setStep] = useState("form");
-
-  // 6-digit OTP State
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const otpInputRefs = useRef([]);
 
@@ -45,28 +79,6 @@ export default function Register() {
     }
   };
 
-  // Google Sign-Up (Sends 3-segment ID token to backend)
-  const handleGoogleSuccess = async (credentialResponse) => {
-    setGoogleLoading(true);
-    setError("");
-    try {
-      const idToken = credentialResponse?.credential;
-      if (!idToken) throw new Error("No Google ID token received.");
-
-      const data = await api.googleLogin({
-        credential: idToken,
-        idToken,
-        token: idToken,
-      });
-      handleAuthSuccess(data);
-    } catch (err) {
-      setError(err.message || "Google sign-up failed. Please try again.");
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
-
-  // Step 1: Submit Details -> Move to Verification Step
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -96,7 +108,6 @@ export default function Register() {
     }
   };
 
-  // OTP Input handlers
   const handleOtpChange = (index, value) => {
     if (!/^\d*$/.test(value)) return;
     const newOtp = [...otp];
@@ -114,7 +125,6 @@ export default function Register() {
     }
   };
 
-  // Step 2: Submit Verification Code
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
     const code = otp.join("");
@@ -140,7 +150,6 @@ export default function Register() {
     }
   };
 
-  // Resend code
   const handleResendCode = async () => {
     setResending(true);
     setError("");
@@ -164,14 +173,12 @@ export default function Register() {
       >
         <AnimatePresence mode="wait">
           {step === "form" ? (
-            /* STEP 1: REGISTRATION FORM */
             <motion.div
               key="step-form"
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 10 }}
             >
-              {/* Header */}
               <div className="flex flex-col items-center text-center">
                 <Link to="/" className="group mb-2 flex items-center gap-2 cursor-pointer">
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-600 shadow-sm shadow-primary-500/20 transition-transform group-hover:scale-105">
@@ -189,7 +196,6 @@ export default function Register() {
                 </p>
               </div>
 
-              {/* Error Notification */}
               {error && (
                 <div
                   role="alert"
@@ -200,28 +206,24 @@ export default function Register() {
               )}
 
               {/* Google Sign Up */}
-              <div className="mt-4 flex flex-col items-center">
-                {GOOGLE_CLIENT_ID ? (
-                  <div className="flex w-full justify-center">
-                    <GoogleLogin
-                      width="340"
-                      shape="rectangular"
-                      size="large"
-                      text="signup_with"
-                      onSuccess={handleGoogleSuccess}
-                      onError={() => setError("Google sign-up failed. Please try again.")}
-                      useOneTap={false}
-                    />
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setError("Google sign-in is not configured. Add VITE_GOOGLE_CLIENT_ID to frontend/.env.")}
-                    className="flex h-9.5 w-full items-center justify-center rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700"
-                  >
-                    Sign up with Google
-                  </button>
-                )}
+              <div className="mt-4">
+                <GoogleButton
+                  label="Sign up with Google"
+                  disabled={googleLoading}
+                  onError={(msg) => setError(msg)}
+                  onSuccess={async (payload) => {
+                    setGoogleLoading(true);
+                    setError("");
+                    try {
+                      const data = await api.googleLogin(payload);
+                      handleAuthSuccess(data);
+                    } catch (err) {
+                      setError(err.message || "Google sign-up failed. Please try again.");
+                    } finally {
+                      setGoogleLoading(false);
+                    }
+                  }}
+                />
                 {googleLoading && (
                   <p className="mt-1.5 text-center text-[11px] text-slate-400 font-medium">
                     Signing up with Google...
@@ -229,14 +231,12 @@ export default function Register() {
                 )}
               </div>
 
-              {/* Divider */}
               <div className="my-3 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 <span className="h-px flex-1 bg-slate-200/80" />
                 Or sign up with email
                 <span className="h-px flex-1 bg-slate-200/80" />
               </div>
 
-              {/* Registration Form */}
               <form onSubmit={handleRegisterSubmit} className="space-y-2.5">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="space-y-1">
@@ -341,7 +341,6 @@ export default function Register() {
               </div>
             </motion.div>
           ) : (
-            /* STEP 2: VERIFICATION OTP SCREEN */
             <motion.div
               key="step-verify"
               initial={{ opacity: 0, x: 10 }}
@@ -362,7 +361,6 @@ export default function Register() {
                 <span className="font-semibold text-slate-800">{email}</span>
               </p>
 
-              {/* Status Notifications */}
               {error && (
                 <div role="alert" className="mt-3 p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl font-medium">
                   {error}
@@ -375,7 +373,6 @@ export default function Register() {
                 </div>
               )}
 
-              {/* 6-Digit OTP Box Form */}
               <form onSubmit={handleVerifyOtp} className="mt-5 space-y-4">
                 <div className="flex justify-center gap-2">
                   {otp.map((digit, idx) => (
@@ -403,7 +400,6 @@ export default function Register() {
                 </Button>
               </form>
 
-              {/* Resend & Back controls */}
               <div className="mt-4 flex flex-col items-center gap-2 text-xs">
                 <button
                   type="button"
