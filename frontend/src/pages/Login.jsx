@@ -104,9 +104,9 @@ export default function Login() {
         {/* Google Sign In */}
         <div className="mt-4 flex flex-col items-center">
           {GOOGLE_CLIENT_ID ? (
-            <div className="w-full flex justify-center overflow-hidden rounded-xl">
+            <div className="flex w-full justify-center">
               <GoogleLogin
-                width="335"
+                width="330"
                 shape="rectangular"
                 size="large"
                 text="continue_with"

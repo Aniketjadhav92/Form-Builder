@@ -202,7 +202,7 @@ export default function Register() {
               {/* Google Sign Up */}
               <div className="mt-4 flex flex-col items-center">
                 {GOOGLE_CLIENT_ID ? (
-                  <div className="w-full flex justify-center overflow-hidden rounded-xl">
+                  <div className="flex w-full justify-center">
                     <GoogleLogin
                       width="340"
                       shape="rectangular"
