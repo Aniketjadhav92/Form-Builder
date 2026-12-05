@@ -59,7 +59,7 @@ export function saveSession(session) {
   const user = session?.user || session?.data?.user;
 
   if (!token) throw new Error("The server did not return a valid session token.");
-  
+
   localStorage.setItem("token", token);
   if (user) {
     localStorage.setItem("userName", user.name || "User");
@@ -73,25 +73,32 @@ export function saveSession(session) {
 export const api = {
   // Authentication
   login: (payload) => request("/api/login", { method: "POST", body: JSON.stringify(payload) }),
-  googleLogin: (credential) => {
-    const rawToken =
-      typeof credential === "object" && credential !== null
-        ? credential.credential || credential.idToken || credential.token
-        : credential;
+  googleLogin: (payload) => {
+    const body =
+      typeof payload === "object" && payload !== null
+        ? {
+            ...(payload.access_token || payload.accessToken
+              ? { access_token: payload.access_token || payload.accessToken }
+              : {}),
+            ...(payload.credential || payload.idToken || payload.token
+              ? { credential: payload.credential || payload.idToken || payload.token }
+              : {}),
+          }
+        : { credential: payload };
 
     return request("/api/auth/google", {
       method: "POST",
-      body: JSON.stringify({ credential: rawToken })
+      body: JSON.stringify(body),
     });
   },
   register: (payload) => request("/api/register", { method: "POST", body: JSON.stringify(payload) }),
-  
+
   // OTP Verification (supports both verifyEmail and verifyOtp)
   verifyOtp: (payload) => request("/api/verify-otp", { method: "POST", body: JSON.stringify(payload) }),
   verifyEmail: (payload) => request("/api/verify-otp", { method: "POST", body: JSON.stringify(payload) }),
   resendOtp: (payload) => request("/api/resend-otp", { method: "POST", body: JSON.stringify(payload) }),
   resendVerification: (payload) => request("/api/resend-otp", { method: "POST", body: JSON.stringify(payload) }),
-  
+
   me: () => request("/api/me", { auth: true }),
 
   // Forms
@@ -109,7 +116,7 @@ export const api = {
 
   // Admin
   admin: {
-     listUsers: () => request("/api/admin/users", { auth: true }),
+    listUsers: () => request("/api/admin/users", { auth: true }),
     updateUserStatus: (id, status) => request(`/api/admin/users/${id}/status`, { method: "PUT", auth: true, body: JSON.stringify({ status }) }),
     listTemplates: () => request("/api/admin/templates", { auth: true }),
     createTemplate: (payload) => request("/api/admin/templates", { method: "POST", auth: true, body: JSON.stringify(payload) }),
@@ -119,6 +126,6 @@ export const api = {
     savePlan: (key, payload) => request(`/api/admin/plans/${encodeURIComponent(key)}`, { method: "PUT", auth: true, body: JSON.stringify({ key, ...payload }) }),
     deletePlan: (key) => request(`/api/admin/plans/${encodeURIComponent(key)}`, { method: "DELETE", auth: true }),
     listSubscriptions: () => request("/api/admin/subscriptions", { auth: true }),
-    assignSubscription: (payload) => request("/api/admin/subscriptions", { method: "PUT", auth: true, body: JSON.stringify(payload) })
-  }
+    assignSubscription: (payload) => request("/api/admin/subscriptions", { method: "PUT", auth: true, body: JSON.stringify(payload) }),
+  },
 };
