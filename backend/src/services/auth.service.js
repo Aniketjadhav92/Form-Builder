@@ -12,11 +12,26 @@ function createAppError(message, statusCode = 400) {
   return err;
 }
 
+function resolveExpiresIn(value, fallback = "7d") {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  const cleaned = String(value ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .trim();
+  if (!cleaned) return fallback;
+  if (/^\d+$/.test(cleaned)) return Number(cleaned);
+  return cleaned;
+}
+
 function signToken(user) {
+  const secret = String(process.env.JWT_SECRET || "").trim();
+  if (!secret) {
+    throw createAppError("JWT_SECRET is not configured on the server.", 500);
+  }
   return jwt.sign(
     { id: user._id, email: user.email, role: user.role || "user" },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+    secret,
+    { expiresIn: resolveExpiresIn(process.env.JWT_EXPIRES_IN, "7d") }
   );
 }
 
