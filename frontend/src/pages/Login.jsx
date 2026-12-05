@@ -118,7 +118,7 @@ export default function Login() {
               <div className="absolute inset-0 z-10 opacity-0 cursor-pointer overflow-hidden rounded-xl [&>div]:h-full [&>div]:w-full [&>div>iframe]:!w-full [&>div>iframe]:!h-full [&>div>iframe]:!scale-150">
                 <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
                   <GoogleLogin
-                    width="100%"
+                    width="335"
                     shape="rectangular"
                     size="large"
                     onSuccess={handleGoogleSuccess}
