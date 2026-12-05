@@ -34,9 +34,11 @@ export function signToken(payload, expiresIn = process.env.JWT_EXPIRES_IN) {
   });
 }
 
-export function verifyToken(token) {
+export function verifyJwt(token) {
   return jwt.verify(token, getSecret(), {
     issuer: "loyanox-api",
     audience: "loyanox-client",
   });
 }
+
+export const verifyToken = verifyJwt;
