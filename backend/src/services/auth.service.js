@@ -1,8 +1,8 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
+import { signToken } from "../lib/jwt.js";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -12,27 +12,12 @@ function createAppError(message, statusCode = 400) {
   return err;
 }
 
-function resolveExpiresIn(value, fallback = "7d") {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  const cleaned = String(value ?? "")
-    .trim()
-    .replace(/^["']|["']$/g, "")
-    .trim();
-  if (!cleaned) return fallback;
-  if (/^\d+$/.test(cleaned)) return Number(cleaned);
-  return cleaned;
-}
-
-function signToken(user) {
-  const secret = String(process.env.JWT_SECRET || "").trim();
-  if (!secret) {
-    throw createAppError("JWT_SECRET is not configured on the server.", 500);
-  }
-  return jwt.sign(
-    { id: user._id, email: user.email, role: user.role || "user" },
-    secret,
-    { expiresIn: resolveExpiresIn(process.env.JWT_EXPIRES_IN, "7d") }
-  );
+function createUserToken(user) {
+  return signToken({
+    id: String(user._id),
+    email: user.email,
+    role: user.role || "user",
+  });
 }
 
 function generateSixDigitOtp() {
@@ -104,7 +89,7 @@ export async function verifyLoginOtp({ email, code }) {
   await user.save();
 
   return {
-    token: signToken(user),
+    token: createUserToken(user),
     user: publicUser(user),
   };
 }
@@ -145,7 +130,7 @@ export async function loginUser({ email, password }) {
   }
 
   return {
-    token: signToken(user),
+    token: createUserToken(user),
     user: publicUser(user),
   };
 }
@@ -222,7 +207,7 @@ export async function loginWithGoogle(payload = {}) {
   }
 
   return {
-    token: signToken(user),
+    token: createUserToken(user),
     user: publicUser(user),
   };
 }
