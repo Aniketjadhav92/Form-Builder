@@ -1,4 +1,11 @@
-import { registerUser, loginUser, loginWithGoogle, publicUser, verifyLoginOtp, resendOtp as resendOtpService } from "../services/auth.service.js";
+import {
+  registerUser,
+  loginUser,
+  loginWithGoogle,
+  publicUser,
+  verifyLoginOtp,
+  resendOtp as resendOtpService,
+} from "../services/auth.service.js";
 import { validateRegisterInput, validateLoginInput } from "../validations/auth.validation.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ok, fail } from "../utils/apiResponse.js";
