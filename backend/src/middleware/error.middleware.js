@@ -1,11 +1,13 @@
-export function errorHandler(err, req, res, next) {
-  console.error(err.stack || err);
-  res.status(err.status || 500).json({
-    success: false,
-    error: err.message || "Something went wrong on the server.",
-  });
+export function notFound(req, res, next) {
+  const err = new Error(`Not found: ${req.originalUrl}`);
+  err.statusCode = 404;
+  next(err);
 }
 
-export function notFound(req, res) {
-  res.status(404).json({ success: false, error: "Route not found." });
+export function errorHandler(err, req, res, next) {
+  const statusCode = err.statusCode || err.status || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || "Internal server error",
+  });
 }

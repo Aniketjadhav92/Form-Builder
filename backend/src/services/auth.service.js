@@ -65,7 +65,6 @@ export async function registerUser({ name, email, password }) {
     });
   }
 
-  // TODO: Send `otpCode` via your email/mailer utility if configured
   return {
     message: "Verification code sent to your email.",
     email: user.email,
@@ -107,7 +106,6 @@ export async function resendOtp({ email }) {
   user.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
   await user.save();
 
-  // TODO: Send `user.otpCode` via your email/mailer utility if configured
   return {
     message: "A new verification code has been sent.",
     email: user.email,
@@ -143,9 +141,12 @@ export async function loginWithGoogle(payload = {}) {
   let googleId;
   let avatar;
 
-  if (payload.access_token) {
+  const accessToken = payload.access_token || payload.accessToken;
+  const idToken = payload.idToken || payload.credential || payload.token;
+
+  if (accessToken) {
     const googleRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      headers: { Authorization: `Bearer ${payload.access_token}` },
+      headers: { Authorization: `Bearer ${accessToken}` },
     });
 
     if (!googleRes.ok) {
@@ -157,12 +158,7 @@ export async function loginWithGoogle(payload = {}) {
     name = profile.name;
     googleId = profile.sub;
     avatar = profile.picture;
-  } else {
-    const idToken = payload.idToken || payload.credential || payload.token;
-    if (!idToken) {
-      throw createAppError("Google credential is required.", 400);
-    }
-
+  } else if (idToken) {
     const ticket = await googleClient.verifyIdToken({
       idToken,
       audience: process.env.GOOGLE_CLIENT_ID,
@@ -172,6 +168,8 @@ export async function loginWithGoogle(payload = {}) {
     name = data?.name;
     googleId = data?.sub;
     avatar = data?.picture;
+  } else {
+    throw createAppError("Google credential is required.", 400);
   }
 
   if (!email) {
